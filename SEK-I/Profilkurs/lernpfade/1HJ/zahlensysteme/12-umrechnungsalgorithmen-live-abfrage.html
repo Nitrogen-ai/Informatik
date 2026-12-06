@@ -109,6 +109,8 @@ kbd { font-family: var(--mono); font-size: 0.8em; background: var(--panel-2); bo
 .opt.right .fill { background: var(--green-soft); }
 .answers.revealed .opt:not(.right) { opacity: 0.62; }
 .part { display: inline-flex; align-items: center; gap: 0.3rem; margin-right: 0.75rem; white-space: nowrap; }
+.opt .txt .part:only-child { display: flex; align-items: flex-start; white-space: normal; margin-right: 0; gap: 0.5rem; }
+.opt .txt .part:only-child .n { margin-top: 0.2em; }
 .n { display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%; color: #fff; font-weight: 800; font-size: 0.82em; border: 2px solid rgba(255, 255, 255, 0.85); flex: none; }
 .n.big { font-size: 1.15em; }
 .n1 { background: var(--n1); } .n2 { background: var(--n2); } .n3 { background: var(--n3); } .n4 { background: var(--n4); } .n5 { background: var(--n5); }
