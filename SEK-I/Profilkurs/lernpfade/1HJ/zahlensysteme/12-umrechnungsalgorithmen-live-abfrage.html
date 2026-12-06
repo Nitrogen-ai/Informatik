@@ -37,6 +37,7 @@ button { cursor: pointer; }
 .course:hover { border-color: var(--blue); transform: translateY(-2px); }
 .course b { display: block; font-size: 1.7rem; }
 .course span { color: var(--dim); font-size: 0.95rem; }
+.course .own { display: block; color: #7ee0b0; font-size: 0.85rem; margin-top: 0.3rem; }
 .course .saved { display: block; color: var(--amber); font-size: 0.85rem; margin-top: 0.3rem; }
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 1rem; padding: 1rem 1.3rem; margin-top: 1.2rem; }
 .panel h2 { font-size: 1.05rem; margin-bottom: 0.6rem; }
@@ -78,6 +79,18 @@ kbd { font-family: var(--mono); font-size: 0.8em; background: var(--panel-2); bo
 .sframe { position: absolute; left: 0; top: 0; overflow: hidden; border-radius: 0.8rem; cursor: zoom-in; background: #181d21; }
 .sframe iframe { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; border: 0; transform-origin: 0 0; pointer-events: none; display: block; }
 .zoomed .sframe { position: fixed; z-index: 35; border-radius: 0; cursor: zoom-out; box-shadow: 0 0 0 100vmax #000; }
+.chart { position: absolute; inset: 0; z-index: 3; background: var(--panel); border: 1px solid var(--line); border-radius: 0.8rem; padding: 1rem 1.4rem 0.8rem; display: flex; flex-direction: column; }
+.chart h3 { font-size: 1.05rem; color: var(--dim); font-weight: 700; }
+.bars { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; align-items: end; padding: 0.6rem 1rem 0; border-bottom: 2px solid var(--line); }
+.barcol { height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 0.4rem; }
+.barcol .val { font-weight: 800; font-size: 1.5rem; text-align: center; line-height: 1.1; }
+.barcol .val small { display: block; font-size: 0.85rem; color: var(--dim); font-weight: 600; }
+.barcol .bar { width: 72%; min-height: 3px; background: var(--blue); border-radius: 0.5rem 0.5rem 0 0; transition: height 0.5s ease, background 0.3s; }
+.chart.revealed .barcol .bar { background: #59636d; }
+.chart.revealed .barcol.right .bar { background: var(--green); }
+.barlabels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; padding: 0.5rem 1rem 0; }
+.barlabels span { text-align: center; font-weight: 800; font-size: 1.6rem; }
+.barlabels span.right { color: #7ee0b0; }
 .zoomhint { position: fixed; z-index: 36; right: 1rem; bottom: 0.8rem; color: var(--dim-2); font-size: 0.8rem; display: none; }
 .zoomed .zoomhint { display: block; }
 .info { flex: none; background: #1d2126; border: 1px solid var(--amber); border-radius: 0.8rem; padding: 0.8rem 1.1rem; font-size: 1.05rem; line-height: 1.45; max-height: 45%; overflow: auto; }
@@ -195,6 +208,22 @@ table.ov tfoot td { font-weight: 700; color: var(--dim); border-top: 2px solid v
     </div>
 
     <div class="panel">
+      <h2>👥 Kurse und Namenslisten</h2>
+      <p class="small">Kursliste als .csv einlesen (z. B. Export aus der Schulverwaltung oder Vornamen_Klassen.csv) oder Namen einfügen, ein Name pro Zeile. Reihenfolge = Kartennummer, eine Spalte „Nr“ wird beachtet. Bis 40 Personen. Die Liste bleibt nur in diesem Browser.</p>
+      <div class="row">
+        <select id="namesCourse" aria-label="Kurs"></select>
+        <input id="namesNew" placeholder="Name des neuen Kurses" aria-label="Name des neuen Kurses" style="background:var(--panel-2);border:1px solid var(--line);border-radius:0.5rem;padding:0.45rem 0.6rem;width:14rem">
+        <label class="btn" style="cursor:pointer">📄 CSV einlesen<input type="file" id="namesFile" accept=".csv,.txt,text/csv,text/plain" hidden></label>
+      </div>
+      <div class="row"><textarea id="namesText" rows="6" style="width:100%;background:var(--panel-2);color:var(--ink);border:1px solid var(--line);border-radius:0.5rem;padding:0.5rem;font:inherit" aria-label="Namen, einer pro Zeile"></textarea></div>
+      <div class="row">
+        <button class="btn primary" id="namesSave">Speichern</button>
+        <button class="btn danger" id="namesClear">Eigene Liste entfernen</button>
+        <span class="small" id="namesInfo"></span>
+      </div>
+    </div>
+
+    <div class="panel">
       <h2>So läuft die Abfrage</h2>
       <ol class="steps">
         <li>Jede Person bekommt die Karte mit <b>ihrer Nummer aus der Kursliste</b> (dieselbe Nummer wie bei Plickers).</li>
@@ -204,12 +233,6 @@ table.ov tfoot td { font-weight: 700; color: var(--dim); border-top: 2px solid v
         <li>Nicht erkannt? Namen anklicken und die Antwort von Hand setzen. Dort auch <b>„abwesend“</b> oder <b>„ohne Karte“</b> (anwesend, aber keine Karte) markieren.</li>
       </ol>
       <p class="small" style="margin-top:0.6rem">Alle Tasten: <kbd>H</kbd>. Ergebnisse bleiben in diesem Browser gespeichert und lassen sich in der Übersicht als CSV exportieren. Die CSV-Spalte „Nachholen“ sagt, wer muss (abwesend), wer kann (ohne Karte oder Lücken) und wer nicht muss (alles beantwortet). Abwesende zählen in keiner Quote mit.</p>
-      <div id="namesPanel" class="hidden" style="margin-top:0.9rem">
-        <h2>Namensliste (bleibt nur in diesem Browser)</h2>
-        <p class="small">Die Online-Fassung enthält keine Namen. Hier pro Kurs die Kursliste einfügen, ein Name pro Zeile, in der Reihenfolge der Kartennummern.</p>
-        <div class="row"><select id="namesCourse" aria-label="Kurs"></select><button class="btn" id="namesSave">Speichern</button><button class="btn" id="namesClear">Leeren</button></div>
-        <div class="row"><textarea id="namesText" rows="6" style="width:100%;background:var(--panel-2);color:var(--ink);border:1px solid var(--line);border-radius:0.5rem;padding:0.5rem;font:inherit" aria-label="Namen, einer pro Zeile"></textarea></div>
-      </div>
     </div>
   </div>
 </section>
@@ -217,7 +240,7 @@ table.ov tfoot td { font-weight: 700; color: var(--dim); border-top: 2px solid v
 <!-- ============================================================ ABFRAGE -->
 <section id="quiz" class="hidden">
   <header class="bar">
-    <div class="bar-l"><b id="qTitle"></b><span class="pill" id="coursePill"></span></div>
+    <div class="bar-l"><button class="btn" id="btnHome" title="Zurück zur Kurswahl (Ergebnisse bleiben gespeichert)">⌂ Kurswahl</button><b id="qTitle"></b><span class="pill" id="coursePill"></span></div>
     <nav class="dots" id="dots" aria-label="Fragen"></nav>
     <div class="bar-r">
       <button class="btn" id="btnPrev" title="Vorige Frage (←)" aria-label="Vorige Frage">◀</button>
@@ -225,6 +248,7 @@ table.ov tfoot td { font-weight: 700; color: var(--dim); border-top: 2px solid v
       <button class="btn" id="btnScan" title="Scan starten/stoppen (S)">📷 Scannen</button>
       <button class="btn" id="btnReveal" title="Auflösen (R)">✓ Auflösen</button>
       <button class="btn" id="btnNames" title="Antworten bei den Namen zeigen (N)">👥 Namen</button>
+      <button class="btn" id="btnChart" title="Balkendiagramm der Antworten (G)">📶 Diagramm</button>
       <button class="btn" id="btnZoom" title="Folie groß, Antworten verdeckt (Z)">🔍 Zoom</button>
       <button class="btn" id="btnInfo" title="Erklärung (E)">💡</button>
       <button class="btn" id="btnOverview" title="Übersicht (Ü)">📊</button>
@@ -233,7 +257,7 @@ table.ov tfoot td { font-weight: 700; color: var(--dim); border-top: 2px solid v
   </header>
   <main class="stage">
     <div class="slide">
-      <div class="sbox" id="sbox"><div class="sframe" id="sframe" title="Zoom (Z)"><iframe id="slideFrame" title="Folie" tabindex="-1" sandbox="allow-same-origin"></iframe></div></div>
+      <div class="sbox" id="sbox"><div class="chart hidden" id="chart"></div><div class="sframe" id="sframe" title="Zoom (Z)"><iframe id="slideFrame" title="Folie" tabindex="-1" sandbox="allow-same-origin"></iframe></div></div>
       <div class="zoomhint"><kbd>Z</kbd> oder Klick: zurück zu den Antworten</div>
       <div class="info hidden" id="info"></div>
     </div>
@@ -278,10 +302,12 @@ table.ov tfoot td { font-weight: 700; color: var(--dim); border-top: 2px solid v
     <span><kbd>R</kbd></span><span>auflösen: richtige Antwort und Verteilung</span>
     <span><kbd>N</kbd></span><span>Antworten bei den Namen zeigen (grün/rot)</span>
     <span><kbd>Z</kbd> <kbd>Leertaste</kbd></span><span>Folie groß (Antworten A–D verdeckt) / zurück</span>
+    <span><kbd>G</kbd></span><span>Balkendiagramm der Antworten (vor dem Auflösen ohne Markierung der Lösung)</span>
     <span><kbd>E</kbd></span><span>Erklärung einblenden</span>
     <span><kbd>K</kbd></span><span>Kamerabild groß / klein / aus</span>
     <span><kbd>Ü</kbd> <kbd>O</kbd></span><span>Übersicht aller Fragen</span>
     <span><kbd>F</kbd></span><span>Vollbild</span>
+    <span><kbd>⌂</kbd> <kbd>Q</kbd></span><span>zurück zur Kurswahl (Ergebnisse bleiben gespeichert)</span>
     <span><kbd>Esc</kbd></span><span>Fenster schließen</span>
   </div>
   <p class="small" style="margin-top:0.9rem">Kamerabild: Grüner Rahmen = Karte erkannt und gezählt. Buchstaben werden im Beamerbild nie angezeigt, nur im Kameratest auf der Startseite.</p>
@@ -1694,43 +1720,118 @@ var QUIZ = {
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
 
   /* ---------------------------------------------------------- Kurse */
-  var COURSES = {}, NAMES_KEY = "liveabfrage:namen:";
-  function localNames(k) { try { return JSON.parse(localStorage.getItem(NAMES_KEY + k) || "null"); } catch (e) { return null; } }
+  /* Kurse aus der Datei, überschreibbar und erweiterbar durch eigene Listen im Browser */
+  var COURSES = {}, OWN_KEY = "liveabfrage:kurse", NEW = "__neuer_kurs__";
+  function ownLists() { try { return JSON.parse(localStorage.getItem(OWN_KEY) || "{}") || {}; } catch (e) { return {}; } }
+  function saveOwn(o) { try { localStorage.setItem(OWN_KEY, JSON.stringify(o)); } catch (e) {} }
+  function localNames(k) {
+    var o = ownLists(); if (o[k]) return o[k];
+    try { return JSON.parse(localStorage.getItem("liveabfrage:namen:" + k) || "null"); } catch (e) { return null; }
+  }
   function buildCourses() {
-  COURSES = {};
-  Object.keys(QUIZ.courses).forEach(function (k) {
-    var full = QUIZ.courses[k];
-    if (typeof full === "number") {
-      var loc = localNames(k) || [], n = Math.max(full, loc.length);
-      full = []; for (var j = 0; j < n; j++) full.push(loc[j] || "Karte " + (j + 1));
-    }
-    var first = full.map(function (n) { return n.split(" ")[0]; });
-    COURSES[k] = full.map(function (n, i) {
-      var f = first[i], dup = first.filter(function (x) { return x === f; }).length > 1;
-      var parts = n.split(" ");
-      var isCard = /^Karte \d+$/.test(n);
-      return { nr: i + 1, full: n, short: isCard ? n : (dup && parts.length > 1 ? f + " " + parts[parts.length - 1].charAt(0) + "." : f) };
+    COURSES = {};
+    var keys = Object.keys(QUIZ.courses); Object.keys(ownLists()).forEach(function (k) { if (keys.indexOf(k) < 0) keys.push(k); });
+    keys.forEach(function (k) {
+      var base = QUIZ.courses[k], loc = localNames(k), full;
+      if (loc && loc.length) full = loc.slice();
+      else if (typeof base === "number") { full = []; for (var j = 0; j < base; j++) full.push(""); }
+      else full = (base || []).slice();
+      full = full.slice(0, 40).map(function (n, i) { return n && n.trim() ? n.trim() : "Karte " + (i + 1); });
+      var first = full.map(function (n) { return n.split(" ")[0]; });
+      COURSES[k] = full.map(function (n, i) {
+        var f = first[i], dup = first.filter(function (x) { return x === f; }).length > 1, parts = n.split(" ");
+        var isCard = /^Karte \d+$/.test(n);
+        return { nr: i + 1, full: n, short: isCard ? n : (dup && parts.length > 1 ? f + " " + parts[parts.length - 1].charAt(0) + "." : f) };
+      });
+      COURSES[k].own = !!(loc && loc.length);
     });
-  });
   }
   buildCourses();
-  /* Namensliste nur, wenn die Datei keine Namen enthält (Online-Fassung) */
-  var numericCourses = Object.keys(QUIZ.courses).filter(function (k) { return typeof QUIZ.courses[k] === "number"; });
-  if (numericCourses.length) {
-    $("namesPanel").classList.remove("hidden");
-    $("namesCourse").innerHTML = numericCourses.map(function (k) { return '<option value="' + esc(k) + '">' + esc(k) + "</option>"; }).join("");
-    var fillNames = function () { $("namesText").value = (localNames($("namesCourse").value) || []).join("\n"); };
-    $("namesCourse").addEventListener("change", fillNames); fillNames();
-    $("namesSave").addEventListener("click", function () {
-      var list = $("namesText").value.split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean);
-      try { localStorage.setItem(NAMES_KEY + $("namesCourse").value, JSON.stringify(list)); } catch (e) {}
-      buildCourses(); renderCourses(); toast(list.length + " Namen gespeichert");
+
+  /* CSV einlesen: Trennzeichen ; , oder Tab, Kopfzeile mit Vorname/Nachname/Name/Nr wird erkannt */
+  function parseCSV(text) {
+    text = text.replace(/^﻿/, "");
+    var first = text.split(/\r?\n/)[0] || "", cnt = function (c) { return first.split(c).length; };
+    var sep = cnt(";") >= cnt(",") && cnt(";") >= cnt("\t") ? ";" : (cnt("\t") > cnt(",") ? "\t" : ",");
+    var rows = [], row = [], cell = "", q = false;
+    for (var i = 0; i < text.length; i++) {
+      var c = text[i];
+      if (q) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+      else if (c === '"') q = true;
+      else if (c === sep) { row.push(cell); cell = ""; }
+      else if (c === "\n" || c === "\r") { if (c === "\r" && text[i + 1] === "\n") i++; row.push(cell); rows.push(row); row = []; cell = ""; }
+      else cell += c;
+    }
+    if (cell || row.length) { row.push(cell); rows.push(row); }
+    rows = rows.map(function (r) { return r.map(function (x) { return x.trim(); }); }).filter(function (r) { return r.some(Boolean); });
+    if (!rows.length) return [];
+    var h = rows[0].map(function (x) { return x.toLowerCase(); });
+    var find = function (re) { for (var j = 0; j < h.length; j++) if (re.test(h[j])) return j; return -1; };
+    var iV = find(/^(vorname|rufname|first ?name|given)/), iN = find(/^(nachname|familienname|last ?name|surname)/);
+    var iName = find(/^(name|schüler|schueler|student|person)/), iNr = find(/^(nr\.?|nummer|karte|no\.?|#)$/);
+    var header = iV >= 0 || iN >= 0 || iName >= 0 || iNr >= 0;
+    var body = header ? rows.slice(1) : rows;
+    var out = [];
+    body.forEach(function (r, k) {
+      var name;
+      if (iV >= 0 || iN >= 0) name = [r[iV] || "", iN >= 0 ? r[iN] || "" : ""].join(" ").trim();
+      else if (iName >= 0) name = r[iName] || "";
+      else { var txt = r.filter(function (x) { return x && !/^\d+$/.test(x); }); name = txt.slice(0, 2).join(" "); }
+      if (!name) return;
+      var nr = iNr >= 0 ? parseInt(r[iNr], 10) : (!header && /^\d+$/.test(r[0]) ? parseInt(r[0], 10) : NaN);
+      if (nr >= 1 && nr <= 40 && !out[nr - 1]) out[nr - 1] = name; else out.push(name);
     });
-    $("namesClear").addEventListener("click", function () {
-      try { localStorage.removeItem(NAMES_KEY + $("namesCourse").value); } catch (e) {}
-      buildCourses(); renderCourses(); fillNames(); toast("Namensliste geleert");
-    });
+    for (var j = 0; j < out.length; j++) if (!out[j]) out[j] = "";
+    return out;
   }
+  function namesTarget() { var v = $("namesCourse").value; return v === NEW ? $("namesNew").value.trim() : v; }
+  function fillNamesPanel(sel) {
+    var keys = Object.keys(COURSES);
+    $("namesCourse").innerHTML = keys.map(function (k) { return '<option value="' + esc(k) + '">' + esc(k) + (COURSES[k].own ? " (eigene Liste)" : "") + "</option>"; }).join("") +
+      '<option value="' + NEW + '">＋ neuer Kurs …</option>';
+    if (sel != null) $("namesCourse").value = sel;
+    showNames();
+  }
+  function showNames() {
+    var k = $("namesCourse").value, isNew = k === NEW;
+    $("namesNew").classList.toggle("hidden", !isNew);
+    $("namesText").value = isNew ? "" : COURSES[k].map(function (p) { return /^Karte \d+$/.test(p.full) ? "" : p.full; }).join("\n").replace(/\n+$/, "");
+    $("namesClear").disabled = isNew || !COURSES[k].own;
+    $("namesInfo").textContent = isNew ? "Kursnamen eingeben, Liste einlesen, speichern." : (COURSES[k].own ? "Eigene Liste aktiv." : "Liste aus der Datei.");
+  }
+  $("namesCourse").addEventListener("change", showNames);
+  $("namesFile").addEventListener("change", function () {
+    var f = this.files && this.files[0]; if (!f) return;
+    var rd = new FileReader();
+    rd.onload = function () {
+      var txt = String(rd.result);
+      if (/�/.test(txt)) { var r2 = new FileReader(); r2.onload = function () { useCSV(String(r2.result), f.name); }; r2.readAsText(f, "windows-1252"); }
+      else useCSV(txt, f.name);
+    };
+    rd.readAsText(f, "utf-8");
+    this.value = "";
+  });
+  function useCSV(txt, fname) {
+    var list = parseCSV(txt);
+    if (!list.length) { toast("Keine Namen in der Datei gefunden"); return; }
+    $("namesText").value = list.join("\n");
+    if ($("namesCourse").value === NEW && !$("namesNew").value.trim()) $("namesNew").value = fname.replace(/\.[^.]+$/, "");
+    $("namesInfo").textContent = list.filter(Boolean).length + " Namen aus " + fname + " gelesen" + (list.length > 40 ? ", nur die ersten 40 werden übernommen" : "") + ". Prüfen, dann speichern.";
+  }
+  $("namesSave").addEventListener("click", function () {
+    var k = namesTarget(); if (!k) { toast("Bitte einen Kursnamen eingeben"); $("namesNew").focus(); return; }
+    var list = $("namesText").value.split(/\r?\n/).map(function (x) { return x.trim(); });
+    while (list.length && !list[list.length - 1]) list.pop();
+    if (!list.length) { toast("Die Liste ist leer"); return; }
+    var o = ownLists(); o[k] = list.slice(0, 40); saveOwn(o);
+    try { localStorage.removeItem("liveabfrage:namen:" + k); } catch (e) {}
+    buildCourses(); renderCourses(); fillNamesPanel(k); toast(k + ": " + o[k].filter(Boolean).length + " Namen gespeichert");
+  });
+  $("namesClear").addEventListener("click", function () {
+    var k = $("namesCourse").value, o = ownLists(); delete o[k]; saveOwn(o);
+    try { localStorage.removeItem("liveabfrage:namen:" + k); } catch (e) {}
+    buildCourses(); renderCourses(); fillNamesPanel(COURSES[k] ? k : null); toast(k + ": eigene Liste entfernt");
+  });
 
   /* ---------------------------------------------------------- Zustand */
   var OPT_KEY = "liveabfrage:optionen";
@@ -1739,7 +1840,7 @@ var QUIZ = {
   function saveOpts() { try { localStorage.setItem(OPT_KEY, JSON.stringify(opts)); } catch (e) {} }
 
   var course = null, roster = [], S = null, qi = 0;
-  var scanning = false, namesShown = false, infoShown = false, zoomed = false;
+  var scanning = false, namesShown = false, infoShown = false, zoomed = false, chartShown = false;
   function key() { return "liveabfrage:" + QUIZ.id + ":" + course; }
   function blank() { return { answers: {}, absent: {}, nocard: {}, revealed: {}, qi: 0 }; }
   function load() { try { var o = JSON.parse(localStorage.getItem(key()) || "null"); return o ? Object.assign(blank(), o) : blank(); } catch (e) { return blank(); } }
@@ -1773,9 +1874,10 @@ var QUIZ = {
           if (n) info = '<span class="saved">Gespeichert: ' + n + " von " + QUIZ.questions.length + " Fragen · " + new Date(o.updated).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" }) + "</span>";
         }
       } catch (e) {}
-      h += '<button class="course" data-course="' + esc(k) + '"><b>' + esc(k) + "</b><span>" + COURSES[k].length + " Personen · Karten 1–" + COURSES[k].length + "</span>" + info + "</button>";
+      h += '<button class="course" data-course="' + esc(k) + '"><b>' + esc(k) + "</b><span>" + COURSES[k].length + " Personen · Karten 1–" + COURSES[k].length + "</span>" + (COURSES[k].own ? '<span class="own">eigene Namensliste</span>' : "") + info + "</button>";
     });
     $("courses").innerHTML = h;
+    if ($("namesCourse").value !== NEW) fillNamesPanel($("namesCourse").value || null);
   }
   $("courses").addEventListener("click", function (e) {
     var b = e.target.closest("[data-course]"); if (b) openCourse(b.getAttribute("data-course"));
@@ -1809,7 +1911,7 @@ var QUIZ = {
     renderQuestion(); requestAnimationFrame(fitSlide);
   }
   function goHome() {
-    stopScan(true);
+    stopScan(true); closePicker(); setZoom(false); chartShown = false; course = null;
     $("quiz").classList.add("hidden"); $("overview").classList.add("hidden"); $("start").classList.remove("hidden");
     renderCourses();
   }
@@ -1825,7 +1927,7 @@ var QUIZ = {
   function renderQuestion() {
     var q = QUIZ.questions[qi];
     S.qi = qi; save();
-    namesShown = false; infoShown = false;
+    namesShown = false; infoShown = false; chartShown = false;
     $("qTitle").textContent = "Frage " + (qi + 1) + " von " + QUIZ.questions.length;
     $("slideFrame").srcdoc = q.html || '<!doctype html><style>html,body{margin:0;width:1920px;height:1080px;background:#181d21}img{width:100%;height:100%;object-fit:contain}</style><img src="' + q.img + '">';
     $("slideFrame").title = q.text;
@@ -1880,6 +1982,22 @@ var QUIZ = {
     var t = $("roster").querySelector('[data-nr="' + nr + '"]');
     if (t) { t.classList.remove("flash"); void t.offsetWidth; t.classList.add("flash"); }
   }
+  function toggleChart() { chartShown = !chartShown; if (chartShown && zoomed) setZoom(false); renderChart(); }
+  function renderChart() {
+    var c = $("chart"); c.classList.toggle("hidden", !chartShown); $("btnChart").classList.toggle("on", chartShown);
+    if (!chartShown || !S) return;
+    var rev = !!S.revealed[qi], q = QUIZ.questions[qi], a = ans(qi), counts = [0, 0, 0, 0], total = 0;
+    Object.keys(a).forEach(function (nr) { if (S.absent[nr]) return; var k = LET.indexOf(a[nr]); if (k >= 0) { counts[k]++; total++; } });
+    var max = Math.max.apply(null, counts) || 1, n = q.choices.length;
+    var h = "<h3>Frage " + (qi + 1) + " · " + total + " Antwort" + (total === 1 ? "" : "en") + " (ohne Abwesende)" + (rev ? "" : " · noch nicht aufgelöst") + '</h3><div class="bars" style="grid-template-columns:repeat(' + n + ',1fr)">';
+    for (var i = 0; i < n; i++) {
+      var pct = total ? Math.round(100 * counts[i] / total) : 0;
+      h += '<div class="barcol' + (rev && i === q.correct ? " right" : "") + '"><div class="val">' + counts[i] + "<small>" + pct + ' %</small></div><div class="bar" style="height:' + (78 * counts[i] / max) + '%"></div></div>';
+    }
+    h += '</div><div class="barlabels" style="grid-template-columns:repeat(' + n + ',1fr)">';
+    for (i = 0; i < n; i++) h += '<span class="' + (rev && i === q.correct ? "right" : "") + '">' + LET[i] + "</span>";
+    c.innerHTML = h + "</div>"; c.classList.toggle("revealed", rev);
+  }
   function renderReveal() {
     var rev = !!S.revealed[qi], q = QUIZ.questions[qi], a = ans(qi);
     var pres = present(), counts = [0, 0, 0, 0], total = 0;
@@ -1892,6 +2010,7 @@ var QUIZ = {
       o.querySelector(".cnt").innerHTML = rev ? counts[i] + "<small>" + pct + " %</small>" : "";
     });
     $("btnReveal").classList.toggle("on", rev);
+    renderChart();
   }
 
   /* ---------------------------------------------------------- Bedienung */
@@ -1900,7 +2019,7 @@ var QUIZ = {
     if (a[nr] === letter) return false;
     if (letter) a[nr] = letter; else delete a[nr];
     if (letter && S.absent[nr]) delete S.absent[nr];
-    save(); renderLive(); renderDots(); if (S.revealed[qi]) renderReveal();
+    save(); renderLive(); renderDots(); if (S.revealed[qi]) renderReveal(); else renderChart();
     if (fromScan) flashTile(nr);
     return true;
   }
@@ -1924,6 +2043,8 @@ var QUIZ = {
   $("btnNames").addEventListener("click", toggleNames);
   $("btnInfo").addEventListener("click", toggleInfo);
   $("btnOverview").addEventListener("click", showOverview);
+  $("btnHome").addEventListener("click", goHome);
+  $("btnChart").addEventListener("click", toggleChart);
   $("btnFull").addEventListener("click", toggleFull);
 
   /* Handeingabe am Namen */
@@ -1980,6 +2101,8 @@ var QUIZ = {
     else if (k === "r" || k === "R") toggleReveal();
     else if (k === "n" || k === "N") toggleNames();
     else if (k === "e" || k === "E") toggleInfo();
+    else if (k === "g" || k === "G") toggleChart();
+    else if (k === "q" || k === "Q") goHome();
     else if (k === "z" || k === "Z" || k === " ") { setZoom(!zoomed); e.preventDefault(); }
     else if (k === "k" || k === "K") cycleCam();
     else if (k === "f" || k === "F") toggleFull();
