@@ -111,6 +111,7 @@ kbd { font-family: var(--mono); font-size: 0.8em; background: var(--panel-2); bo
 .opt.right .lt { background: var(--green); color: #fff; }
 .opt.right .fill { background: var(--green-soft); }
 .answers.revealed .opt:not(.right) { opacity: 0.62; }
+.answers.revealed.survey .opt { opacity: 1; }
 .part { display: inline-flex; align-items: center; gap: 0.3rem; margin-right: 0.75rem; white-space: nowrap; }
 .opt .txt .part:only-child { display: flex; align-items: flex-start; white-space: normal; margin-right: 0; gap: 0.5rem; }
 .opt .txt .part:only-child .n { margin-top: 0.2em; }
@@ -1871,6 +1872,9 @@ var QUIZ = {
   function save() { S.updated = Date.now(); try { localStorage.setItem(key(), JSON.stringify(S)); } catch (e) {} }
   function ans(q) { return S.answers[q] || (S.answers[q] = {}); }
   function present() { return roster.filter(function (p) { return !S.absent[p.nr]; }); }
+  /* Umfragefrage: correct < 0, keine richtige Antwort, zählt nicht für Quote und Nachholen */
+  function survey(q) { return !(q.correct >= 0); }
+  function graded() { return QUIZ.questions.filter(function (q) { return !survey(q); }).length; }
   /* Status für Übersicht und CSV */
   function statusOf(nr) { return S.absent[nr] ? "abwesend" : (S.nocard[nr] ? "ohne Karte" : "anwesend"); }
   function nachholen(nr, open) {
@@ -1988,14 +1992,14 @@ var QUIZ = {
   }
 
   function renderLive() {
-    var a = ans(qi), rev = !!S.revealed[qi], right = LET[QUIZ.questions[qi].correct];
+    var a = ans(qi), rev = !!S.revealed[qi], right = LET[QUIZ.questions[qi].correct], sv = survey(QUIZ.questions[qi]);
     var h = "";
     roster.forEach(function (p) {
       var v = a[p.nr], cls = "tile", st = "";
       if (S.absent[p.nr]) cls += " absent";
       else if (S.nocard[p.nr] && !v) { cls += " nocard"; st = "o. K."; }
       else if (v) {
-        if (rev && namesShown) { cls += v === right ? " ok" : " bad"; st = v; }
+        if (rev && namesShown) { cls += sv ? " done" : (v === right ? " ok" : " bad"); st = v; }
         else { cls += " done"; st = "✓"; }
       }
       h += '<button class="' + cls + '" data-nr="' + p.nr + '" title="' + esc(p.full) + '"><span class="no">' + p.nr + '</span><span class="nm">' + esc(p.short) + '</span><span class="st">' + st + "</span></button>";
@@ -2019,7 +2023,7 @@ var QUIZ = {
     var rev = !!S.revealed[qi], q = QUIZ.questions[qi], a = ans(qi), counts = [0, 0, 0, 0], total = 0;
     Object.keys(a).forEach(function (nr) { if (S.absent[nr]) return; var k = LET.indexOf(a[nr]); if (k >= 0) { counts[k]++; total++; } });
     var max = Math.max.apply(null, counts) || 1, n = q.choices.length;
-    var h = "<h3>Frage " + (qi + 1) + " · " + total + " Antwort" + (total === 1 ? "" : "en") + " (ohne Abwesende)" + (rev ? "" : " · noch nicht aufgelöst") + '</h3><div class="bars" style="grid-template-columns:repeat(' + n + ',1fr)">';
+    var h = "<h3>Frage " + (qi + 1) + " · " + total + " Antwort" + (total === 1 ? "" : "en") + " (ohne Abwesende)" + (survey(q) ? " · Umfrage" : rev ? "" : " · noch nicht aufgelöst") + '</h3><div class="bars" style="grid-template-columns:repeat(' + n + ',1fr)">';
     for (var i = 0; i < n; i++) {
       var pct = total ? Math.round(100 * counts[i] / total) : 0;
       h += '<div class="barcol' + (rev && i === q.correct ? " right" : "") + '"><div class="val">' + counts[i] + "<small>" + pct + ' %</small></div><div class="bar" style="height:' + (78 * counts[i] / max) + '%"></div></div>';
@@ -2032,7 +2036,7 @@ var QUIZ = {
     var rev = !!S.revealed[qi], q = QUIZ.questions[qi], a = ans(qi);
     var pres = present(), counts = [0, 0, 0, 0], total = 0;
     Object.keys(a).forEach(function (nr) { if (S.absent[nr]) return; var k = LET.indexOf(a[nr]); if (k >= 0) { counts[k]++; total++; } });
-    $("answers").classList.toggle("revealed", rev);
+    $("answers").classList.toggle("revealed", rev); $("answers").classList.toggle("survey", survey(q));
     $("answers").querySelectorAll(".opt").forEach(function (o, i) {
       o.classList.toggle("right", rev && i === q.correct);
       var pct = total ? Math.round(100 * counts[i] / total) : 0;
@@ -2359,17 +2363,17 @@ var QUIZ = {
     roster.forEach(function (p) {
       var ok = 0, n = 0, cells = "";
       Q.forEach(function (q, i) {
-        var v = (S.answers[i] || {})[p.nr], right = v && v === LET[q.correct];
-        if (v) { n++; if (!S.absent[p.nr]) { perQ[i].n++; if (right) perQ[i].ok++; } if (right) ok++; }
-        cells += '<td class="l ' + (v ? (right ? "ok" : "bad") : "") + '">' + (v || "–") + "</td>";
+        var v = (S.answers[i] || {})[p.nr], sv = survey(q), right = v && !sv && v === LET[q.correct];
+        if (v && !sv) { n++; if (!S.absent[p.nr]) { perQ[i].n++; if (right) perQ[i].ok++; } if (right) ok++; }
+        cells += '<td class="l ' + (v && !sv ? (right ? "ok" : "bad") : "") + '">' + (v || "–") + "</td>";
       });
-      var nh = nachholen(p.nr, Q.length - n);
+      var nh = nachholen(p.nr, graded() - n);
       h += "<tr" + (S.absent[p.nr] ? ' class="absent"' : "") + "><td>" + p.nr + '</td><td class="nm">' + esc(p.full) + '</td><td class="stat">' + statusOf(p.nr) + "</td>" + cells + "<td>" + ok + " / " + n + "</td><td>" + (n && !S.absent[p.nr] ? Math.round(100 * ok / n) + " %" : "–") + '</td><td class="nach ' + nh.k + '">' + nh.t + "</td></tr>";
     });
     h += '</tbody><tfoot><tr><td></td><td class="nm">richtig je Frage (ohne Abwesende)</td><td></td>';
-    perQ.forEach(function (x) { h += "<td>" + (x.n ? Math.round(100 * x.ok / x.n) + " %" : "–") + "</td>"; });
+    perQ.forEach(function (x, i) { h += "<td>" + (survey(Q[i]) ? "Umfrage" : x.n ? Math.round(100 * x.ok / x.n) + " %" : "–") + "</td>"; });
     h += "<td></td><td></td><td></td></tr><tr><td></td><td class=\"nm\">Lösung</td><td></td>";
-    Q.forEach(function (q) { h += "<td>" + LET[q.correct] + "</td>"; });
+    Q.forEach(function (q) { h += "<td>" + (survey(q) ? "–" : LET[q.correct]) + "</td>"; });
     h += "<td></td><td></td><td></td></tr></tfoot>";
     $("ovTable").innerHTML = h;
   }
@@ -2388,16 +2392,21 @@ var QUIZ = {
     roster.forEach(function (p) {
       var ok = 0, n = 0, cells = Q.map(function (q, i) {
         var v = (S.answers[i] || {})[p.nr] || "";
-        if (v) { n++; if (v === LET[q.correct]) ok++; if (!S.absent[p.nr]) { perQ[i].n++; if (v === LET[q.correct]) perQ[i].ok++; } }
+        if (v && !survey(q)) { n++; if (v === LET[q.correct]) ok++; if (!S.absent[p.nr]) { perQ[i].n++; if (v === LET[q.correct]) perQ[i].ok++; } }
         return v;
       });
-      var nh = nachholen(p.nr, Q.length - n); cnt[nh.k]++;
+      var nh = nachholen(p.nr, graded() - n); cnt[nh.k]++;
       var quote = n && !S.absent[p.nr] ? (ok / n).toFixed(2).replace(".", ",") : "";
-      rows.push([day, course, p.nr, p.full, statusOf(p.nr)].concat(cells, [ok, n, Q.length - n, quote, nh.t, nh.h]));
+      rows.push([day, course, p.nr, p.full, statusOf(p.nr)].concat(cells, [ok, n, graded() - n, quote, nh.t, nh.h]));
     });
     rows.push([]);
-    rows.push(["", "", "", "Lösung", ""].concat(Q.map(function (q) { return LET[q.correct]; })));
-    rows.push(["", "", "", "richtig je Frage (ohne Abwesende)", ""].concat(perQ.map(function (x) { return x.n ? (x.ok / x.n).toFixed(2).replace(".", ",") : ""; })));
+    rows.push(["", "", "", "Lösung", ""].concat(Q.map(function (q) { return survey(q) ? "Umfrage" : LET[q.correct]; })));
+    rows.push(["", "", "", "richtig je Frage (ohne Abwesende)", ""].concat(perQ.map(function (x, i) { return survey(Q[i]) ? "" : x.n ? (x.ok / x.n).toFixed(2).replace(".", ",") : ""; })));
+    Q.forEach(function (q, i) {
+      if (!survey(q)) return;
+      var c = [0, 0, 0, 0]; roster.forEach(function (p) { var v = (S.answers[i] || {})[p.nr]; if (v && !S.absent[p.nr]) c[LET.indexOf(v)]++; });
+      rows.push(["", "", "", "Umfrage F" + (i + 1) + ": " + q.text, ""].concat(q.choices.map(function (t, k) { return LET[k] + " " + c[k] + " · " + t; })));
+    });
     rows.push([]);
     rows.push(["", "", "", "muss nachholen", cnt.muss, "abwesend"]);
     rows.push(["", "", "", "kann nachholen", cnt.kann, "anwesend ohne Karte oder Fragen ohne Antwort"]);
