@@ -687,7 +687,10 @@ body.lv3 .lv3note { display: inline; font-weight: 700; }
   <div class="card task">
     <h3><span class="de">🔍 Auftrag 1 · Die Lüge finden</span><span class="en">🔍 Task 1 · Find the lie</span></h3>
     <p class="de">Die ersten drei Bytes sind unsichtbar (K6). Ab Offset <span class="mono">0x03</span> steht <span class="mono">48 61 6C 6C 6F</span>. Sucht das Wort <b>EKLIG</b>. An welchem Offset (in Hex) beginnt es?</p>
+    <p class="de small">So lest ihr den Editor unten (K4): <b>links</b> der Offset der Zeile, <b>in der Mitte</b> die Bytes in Hex, <b>rechts</b> (grün) derselbe Brief als Text. Sucht EKLIG rechts. Offset = Offset der Zeile + Spalte (ab 0 gezählt). Zur Kontrolle tippt ihr das E an, dann steht sein Offset unter dem Editor.</p>
     <p class="en">Gerda writes in German (Hexhausen is a German town): <b>EKLIG</b> = disgusting, <b>NIE</b> = never. The first three bytes are invisible (K6). From offset <span class="mono">0x03</span> you see <span class="mono">48 61 6C 6C 6F</span> (“Hallo”). Look for the word <b>EKLIG</b>. At which offset (in hex) does it start?</p>
+    <p class="en small">How to read the editor below (K4): on the <b>left</b> the offset of the row, in the <b>middle</b> the bytes in hex, on the <b>right</b> (green) the same letter as text. Find EKLIG on the right. Offset = offset of the row + column (counted from 0). To check, tap the E and its offset appears below the editor.</p>
+    <div id="ed1"></div>
     <div class="lock-row"><span class="mono">0x</span><input class="inl" id="m1off" data-v="m1off" maxlength="4" autocomplete="off"><button class="btn ghost small" id="m1offCheck"><span class="de">Prüfen</span><span class="en">Check</span></button></div>
     <div class="fb" id="m1offFb"></div>
     <div class="journal">📝 <span class="de"><b>Logbuch, Aufgabe 3a:</b> Übersetzt „Hallo“ in Dezimal-, Binär- und Hexzahlen.</span><span class="en"><b>Logbook, task 3a:</b> Translate “Hallo” into decimal, binary and hex numbers.</span></div>
@@ -695,9 +698,8 @@ body.lv3 .lv3note { display: inline; font-weight: 700; }
   <div class="hidden" data-gate="m1b">
     <div class="card task">
       <h3><span class="de">✏️ Auftrag 2 · Aus Lüge wird Lob</span><span class="en">✏️ Task 2 · From lie to praise</span></h3>
-      <p class="de">Ändert im Hex-Editor <b>EKLIG</b> in <b>SUPER</b> und <b>NIE</b> in <b>OFT</b>. Die Wörter sind gleich lang, so bleibt jedes andere Byte an seinem Platz. Sucht die Hexwerte in der ASCII-Tabelle <button type="button" class="btn ghost small" data-open-ascii="grid">🔤 ASCII</button>.</p>
-      <p class="en">In the hex editor, change <b>EKLIG</b> into <b>SUPER</b> (= great) and <b>NIE</b> into <b>OFT</b> (= often). The words have the same length, so every other byte stays in its place. Look up the hex values in the ASCII table <button type="button" class="btn ghost small" data-open-ascii="grid">🔤 ASCII</button>.</p>
-      <div id="ed1"></div>
+      <p class="de">Ändert im Hex-Editor oben (Auftrag 1) <b>EKLIG</b> in <b>SUPER</b> und <b>NIE</b> in <b>OFT</b>. Die Wörter sind gleich lang, so bleibt jedes andere Byte an seinem Platz. Sucht die Hexwerte in der ASCII-Tabelle <button type="button" class="btn ghost small" data-open-ascii="grid">🔤 ASCII</button>.</p>
+      <p class="en">In the hex editor above (task 1), change <b>EKLIG</b> into <b>SUPER</b> (= great) and <b>NIE</b> into <b>OFT</b> (= often). The words have the same length, so every other byte stays in its place. Look up the hex values in the ASCII table <button type="button" class="btn ghost small" data-open-ascii="grid">🔤 ASCII</button>.</p>
       <div class="preview"><h4><span class="de">📨 So kommt der Brief an</span><span class="en">📨 This is how the letter arrives</span></h4><div class="letter" id="m1prev"></div>
         <p class="small en" style="margin-top:0.4rem">Translation: “Hello neighbours! Bruno’s punch at the Lights Market is DISGUSTING (EKLIG). NEVER (NIE) go there! Yours, Gerda”</p></div>
       <div class="journal">📝 <span class="de"><b>Logbuch, Aufgabe 3b:</b> Tragt jede Änderung ins Änderungsprotokoll ein (Offset, alt, neu).</span><span class="en"><b>Logbook, task 3b:</b> Enter every change in the change log (offset, old, new).</span></div>
