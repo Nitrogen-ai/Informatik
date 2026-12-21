@@ -361,6 +361,7 @@ body.lv3 .lv3note { display: inline; font-weight: 700; }
     <span class="stat"><span id="st-time">⏱ 00:00</span><span id="st-hints">💡 0</span><span id="st-gold" title="Goldhüte"><span class="ih au"></span> 0</span></span>
     <button class="tbtn" id="tbLevel" type="button" title="Stufe wechseln">Stufe 2</button>
     <button class="tbtn" id="tbConv" type="button" title="Umrechner">🧮</button>
+    <button class="tbtn" id="tbCert" type="button" title="Zertifikat"><span class="de">🏆 Zertifikat</span><span class="en">🏆 Certificate</span></button>
     <button class="tbtn tb-ascii" id="tbAscii" type="button" title="ASCII-Tabelle">🔤 ASCII</button>
     <button class="tbtn" data-lang-toggle type="button" title="Sprache / language"><span class="de">🌐 EN</span><span class="en">🌐 DE</span></button>
     <div class="stamps" id="stamps"></div>
@@ -448,6 +449,7 @@ body.lv3 .lv3note { display: inline; font-weight: 700; }
       <li>Ihr hängt fest? Öffnet die <b>Tipps</b> 💡 von oben nach unten und kreuzt sie im Logbuch an. Oben in der dunklen Leiste gibt es außerdem die <b>ASCII-Tabelle</b> (Knopf <span class="kbd">🔤 ASCII</span>) und, je nach Stufe, den <b>Umrechner</b> (<span class="kbd">🧮</span>).</li>
       <li><a class="gl gl-demo" href="#g-glossar">Unterstrichene Wörter</a> mit kleiner Zahl sind <b>Fußnoten</b>: Antippen zeigt eine kurze Erklärung, ganz unten steht das <b>Glossar</b> mit allen Begriffen.</li>
       <li>Die <b>Goldhut-Aufgaben</b> <span class="ih au"></span> sind freiwillig. Jeder Goldhut steht später auf eurem Zertifikat.</li>
+      <li>Das <b>Zertifikat</b> könnt ihr <b>jederzeit</b> oben in der Leiste über <span class="kbd">🏆 Zertifikat</span> abholen, auch wenn ihr noch nicht alle Missionen geschafft habt. Es zeigt euren aktuellen Stand.</li>
       <li>🔊 Alle Figuren und Orte sind erfunden. Die Fakten auf den Wissenskarten stimmen.</li>
     </ul>
     <ul class="l en">
@@ -457,6 +459,7 @@ body.lv3 .lv3note { display: inline; font-weight: 700; }
       <li>Stuck? Open the <b>hints</b> 💡 from top to bottom and tick them in your logbook. In the dark bar at the top you also find the <b>ASCII table</b> (button <span class="kbd">🔤 ASCII</span>) and, depending on your level, the <b>converter</b> (<span class="kbd">🧮</span>).</li>
       <li><a class="gl gl-demo" href="#g-glossar">Underlined words</a> with a small number are <b>footnotes</b>: tap them for a short explanation. The <b>glossary</b> with all terms is at the very bottom.</li>
       <li>The <b>golden hat tasks</b> <span class="ih au"></span> are optional. Every golden hat will appear on your certificate.</li>
+      <li>You can collect your <b>certificate at any time</b> in the bar at the top with <span class="kbd">🏆 Certificate</span>, even if you have not finished all missions yet. It shows how far you have got.</li>
       <li>All characters and places are made up. The facts on the knowledge cards are true. (The spoken audio is only available in the German version.)</li>
     </ul>
   </div>
@@ -1134,7 +1137,13 @@ body.lv3 .lv3note { display: inline; font-weight: 700; }
 
 <!-- =============================================================== ENDE -->
 <section class="chapter" id="end">
-  <div class="card story-card story">
+  <div class="card hidden" id="endPartial">
+    <h3 class="fred">🏆 <span class="de">Zertifikat mit eurem Zwischenstand</span><span class="en">Certificate showing your progress so far</span></h3>
+    <p class="de" id="endPartialDe"></p>
+    <p class="en" id="endPartialEn"></p>
+    <div class="lock-row"><button class="btn ghost" id="endBack" type="button"><span class="de">◀ Zurück zur Mission</span><span class="en">◀ Back to the mission</span></button></div>
+  </div>
+  <div class="card story-card story" id="endStory">
     <div class="de">
     <p class="voiced"><span class="vtext"><span class="who kim">Kim Kilobyte:</span> „Willkommen im Club! Ihr habt Text, Bild, Signaturen und sogar eine verschlüsselte Nachricht Byte für Byte gelesen und repariert. Und ihr habt alles offengelegt. Genau so arbeiten grüne Hüte. Druckt euch euer Zertifikat aus.“</span><button class="say figur" type="button" data-audio="hexhausen-img/stimme-b3bb0331e6.mp3" aria-label="Kim Kilobyte anhören" title="Kim Kilobyte anhören">🔊</button></p>
     </div>
@@ -1142,7 +1151,7 @@ body.lv3 .lv3note { display: inline; font-weight: 700; }
     <p class="nv"><span class="who kim">Kim Kilobyte:</span> “Welcome to the club! You have read and repaired text, a picture, signatures and even an encrypted message byte by byte. And you have disclosed everything. That is exactly how green hats work. Print out your certificate.”</p>
     </div>
   </div>
-  <div class="solword"><span>DANKE</span><p class="small en" style="margin-top:0.3rem">DANKE is German for THANK YOU.</p></div>
+  <div class="solword" id="endSol"><span>DANKE</span><p class="small en" style="margin-top:0.3rem">DANKE is German for THANK YOU.</p></div>
   <div class="card">
     <h3 class="fred"><span class="ih"></span> <span class="de">Eure Zertifikate</span><span class="en">Your certificates</span></h3>
     <p class="small de">Wer bekommt ein Zertifikat? Ihr könnt Anzahl und Namen hier noch ändern.</p>
@@ -1166,7 +1175,7 @@ body.lv3 .lv3note { display: inline; font-weight: 700; }
     <div class="lock-row"><button class="btn acc" id="pdfBtn" style="--acc:var(--night);--acc-edge:#0f1528">📄 <span class="de">Zertifikat als PDF (A4 quer)</span><span class="en">Certificate as PDF (A4 landscape)</span></button></div>
     <div class="certs" id="certs" style="margin-top:0.8rem"></div>
   </div>
-  <div class="card">
+  <div class="card" id="endMore">
     <h3 class="fred"><span class="de">⚡ Noch Zeit?</span><span class="en">⚡ Time left?</span></h3>
     <ul class="l de">
       <li>Holt die Goldhut-Aufgaben nach (oben in der Leiste die Mission antippen).</li>
@@ -1692,7 +1701,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     $("runBadge").textContent = n === 7 ? L("🏆 Zertifikat", "🏆 Certificate") : NAMES[n];
     renderStamps(); tick(); levelUI();
     if (n === 6) renderLetters();
-    if (n === 7) fillCerts();
+    if (n === 7) { endUI(); fillCerts(); }
     Object.keys(EDS).forEach(function (k) { EDS[k].render(); });
     window.scrollTo(0, 0);
   }
@@ -2403,6 +2412,20 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     if (label) R.text(label, x0, y0 + 41 * s, { font: "courier", style: "bold", size: 15 * s, color: "#ffffff", align: "center" });
   }
 
+  var MISS = [[L("die Aufnahmeprüfung (Hexzahlen umrechnen)", "the entrance test (converting hex numbers)")], [L("Gerdas Rundbrief", "Gerda’s newsletter")], [L("Knuts versteckte Zusage", "Knut’s hidden pledge")], [L("Raffzahns Bitmap-Plakat", "Raffzahn’s bitmap poster")], [L("Griesgrams verschlüsselte Nachricht", "Griesgram’s encrypted message")]];
+  function nMiss() { return S.done ? 5 : Math.min(5, S.open || 0); }
+  function listJoin(a) { return a.length === 1 ? a[0] : a.slice(0, -1).join(", ") + L(" und ", " and ") + a[a.length - 1]; }
+  function endUI() {
+    var d = !!S.done, k = nMiss();
+    ["endStory", "endSol", "endMore"].forEach(function (id) { var e = $(id); if (e) e.classList.toggle("hidden", !d); });
+    $("endPartial").classList.toggle("hidden", d);
+    if (d) return;
+    var t = k ? L("Ihr habt " + k + " von 5 Missionen geschafft. ", "You have finished " + k + " of 5 missions. ") : L("Ihr habt noch keine Mission abgeschlossen. ", "You have not finished a mission yet. ");
+    t += L("Das Zertifikat zeigt genau diesen Stand. Wenn ihr weiterspielt, wächst es mit: Ihr könnt es später jederzeit neu erzeugen.", "The certificate shows exactly this progress. If you keep playing, it grows with you: you can create it again at any time.");
+    $(EN ? "endPartialEn" : "endPartialDe").textContent = t;
+  }
+  $("tbCert").addEventListener("click", function () { if (!S.t0) S.t0 = Date.now(); show(7); });
+  $("endBack").addEventListener("click", function () { show(Math.min((S.open || 0) + 1, 6)); });
   function joinNames(a) { return a.length === 1 ? a[0] : a.slice(0, -1).join(", ") + L(" und ", " and ") + a[a.length - 1]; }
   function certDatum() {
     var d = new Date(S.t1 || Date.now());
@@ -2432,10 +2455,17 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
           "have, as green hats, worked together with the hex editor to read a newsletter, a hidden pledge, a bitmap poster and an encrypted message byte by byte and changed them for the better, with permission, with a log and with full disclosure. Four community grumps are now grateful helpers.")
       : L("hat als grüner Hut mit dem Hex-Editor einen Rundbrief, eine versteckte Zusage, ein Bitmap-Plakat und eine verschlüsselte Nachricht Byte für Byte gelesen und zum Guten verändert, mit Erlaubnis, mit Protokoll und mit offenen Karten. Vier Gemeinsinn-Muffel sind jetzt dankbare Mitmachende.",
           "has, as a green hat, used the hex editor to read a newsletter, a hidden pledge, a bitmap poster and an encrypted message byte by byte and changed them for the better, with permission, with a log and with full disclosure. Four community grumps are now grateful helpers.");
+    if (!S.done) {
+      var k = nMiss(), done = MISS.slice(0, k).map(function (m) { return m[0]; });
+      body = team
+        ? L("haben als grüne Hüte gemeinsam mit dem Hex-Editor Byte für Byte gearbeitet, mit Erlaubnis, mit Protokoll und mit offenen Karten. ", "have, as green hats, worked together byte by byte with the hex editor, with permission, with a log and with full disclosure. ")
+        : L("hat als grüner Hut mit dem Hex-Editor Byte für Byte gearbeitet, mit Erlaubnis, mit Protokoll und mit offenen Karten. ", "has, as a green hat, worked byte by byte with the hex editor, with permission, with a log and with full disclosure. ");
+      body += k ? L("Geschafft: ", "Completed: ") + listJoin(done) + "." : L("Die Ausbildung im Club der Grünen Hüte hat begonnen.", "The training in the Green Hat Club has begun.");
+    }
     var lines = mSplit(body, 210, { size: 12 }), y = 107;
     lines.forEach(function (ln) { R.text(ln, cx, y, { size: 12, color: ink, align: "center" }); y += 5.6; });
     /* DANKE-Bytes */
-    var by = y + 5, bt = "44 41 4E 4B 45 = DANKE", bw = mWidth(bt, { font: "courier", style: "bold", size: 12, spacing: 0.4 }) + 10;
+    var by = y + 5, bt = S.done ? "44 41 4E 4B 45 = DANKE" : L("MISSIONEN: ", "MISSIONS: ") + nMiss() + L(" VON 5", " OF 5") + " (0x0" + nMiss() + ")", bw = mWidth(bt, { font: "courier", style: "bold", size: 12, spacing: 0.4 }) + 10;
     R.rect(cx - bw / 2, by - 5.2, bw, 7.6, { stroke: "#666666", lw: 0.25, dash: [1, 0.8] });
     R.text(bt, cx, by, { font: "courier", style: "bold", size: 12, color: ink, align: "center", spacing: 0.4 });
     /* Goldhüte: gesammelte in Gold, fehlende als gestrichelter Umriss */
