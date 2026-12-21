@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>15 · Negative Zahlen im Computer: Zählwerk, Hilfen, Vertiefung</title>
+<style>
+:root{--bg:#05070e;--panel:#0b1222;--panel2:#0e1730;--ink:#e6eeff;--soft:#9fb0d8;--dim:#6c7ca6;--line:rgba(120,160,240,.18);--key:#35e0ff;--matrix:#34ff9e;--amber:#ffc23d;--red:#ff5d6c;--violet:#a56bff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;padding:0 0 4rem}
+.mono,code{font-family:ui-monospace,Menlo,Consolas,monospace}
+header{padding:2.2rem 1.2rem 1.4rem;text-align:center;border-bottom:1px solid var(--line);background:radial-gradient(circle at 50% 0,rgba(53,224,255,.14),transparent 70%)}
+header .chip{display:inline-block;border:1px solid var(--key);color:var(--key);border-radius:99px;padding:.1rem .7rem;font-size:.8rem;letter-spacing:.06em}
+h1{font-size:clamp(1.5rem,4vw,2.3rem);margin:.5rem 0 .3rem}
+header p{color:var(--soft);max-width:46rem;margin:0 auto}
+main{max-width:58rem;margin:0 auto;padding:0 1rem}
+section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1.2rem 1.3rem;margin-top:1.4rem}
+h2{font-size:1.25rem;color:var(--key);margin-bottom:.6rem}
+h3{font-size:1.02rem;margin:.9rem 0 .3rem}
+p+p{margin-top:.5rem}
+.hint{color:var(--soft);font-size:.92rem}
+table{border-collapse:collapse;width:100%;font-size:.94rem}
+td,th{border-bottom:1px solid var(--line);padding:.4rem .5rem;text-align:left;vertical-align:top}
+th{color:var(--soft);font-weight:600}
+.z{color:var(--key);font-weight:700}
+/* Zählwerk */
+.counter{display:flex;justify-content:center;gap:.45rem;margin:1rem 0 .6rem;flex-wrap:wrap}
+.digit{width:clamp(2.6rem,9vw,4.6rem);height:clamp(3.6rem,12vw,6rem);border-radius:10px;background:linear-gradient(#141e38,#0a1124 49%,#060b18 51%,#101a33);border:1px solid #2a3a66;display:flex;align-items:center;justify-content:center;font:700 clamp(2rem,7vw,3.8rem)/1 ui-monospace,Menlo,monospace;color:#fff;transition:transform .18s}
+.digit.flip{transform:rotateX(70deg)}
+.digit.sign{border-color:var(--amber);box-shadow:0 0 0 2px rgba(255,194,61,.25) inset}
+.ctrl{display:flex;justify-content:center;gap:.6rem;flex-wrap:wrap;margin:.6rem 0}
+button{font:inherit;background:var(--panel2);color:var(--ink);border:1px solid #2f4377;border-radius:10px;padding:.55rem 1rem;cursor:pointer}
+button:hover{border-color:var(--key)}
+button.big{font-size:1.2rem;padding:.6rem 1.4rem}
+.readout{text-align:center;font-size:1.25rem;min-height:2.2rem}
+.readout b{color:var(--matrix)}
+.readout .ov{color:var(--red)}
+label{cursor:pointer;color:var(--soft)}
+select,input[type=number]{font:inherit;background:var(--panel2);color:var(--ink);border:1px solid #2f4377;border-radius:8px;padding:.3rem .5rem;width:6rem}
+details{border:1px solid var(--line);border-radius:10px;padding:.55rem .8rem;margin:.5rem 0;background:var(--panel2)}
+summary{cursor:pointer;font-weight:600}
+details[open] summary{margin-bottom:.4rem}
+.tag{display:inline-block;font-size:.75rem;border-radius:99px;padding:0 .55rem;margin-left:.4rem;border:1px solid var(--dim);color:var(--soft);font-weight:500}
+.steps{margin-top:.8rem;display:none}
+.steps.show{display:block}
+.steps ol{padding-left:1.3rem}
+.steps li{margin:.25rem 0}
+.strike{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:2px}
+blockquote{border-left:3px solid var(--key);padding:.2rem .8rem;margin:.4rem 0;color:var(--soft)}
+.small{font-size:.85rem;color:var(--dim)}
+.warn{color:var(--amber)}
+</style>
+</head>
+<body>
+<header>
+  <span class="chip">Profilkurs Informatik · Sitzung 15</span>
+  <h1>Negative Zahlen im Computer</h1>
+  <p>Einer- und Zweierkomplement, Subtrahieren durch Addieren. Hier findest du das Zählwerk aus dem Einstieg, die Hilfen zu den Aufgaben, einen Prüfrechner und die freiwillige Vertiefung.</p>
+</header>
+<main>
+
+<section id="zaehlwerk">
+  <h2>Einstieg: Das Zählwerk läuft rückwärts</h2>
+  <p class="hint">Sage vor jedem Klick voraus, was das Zählwerk als Nächstes zeigt. Was kommt nach <code>0000</code>, wenn wir weiter rückwärts drehen?</p>
+  <div class="counter" id="digits" aria-live="polite"></div>
+  <div class="ctrl">
+    <button class="big" id="minus" aria-label="einen Schritt zurück">− 1</button>
+    <button class="big" id="plus" aria-label="einen Schritt vor">+ 1</button>
+    <button id="reset">auf 0011</button>
+  </div>
+  <div class="ctrl">
+    <label>Bits: <select id="bits"><option>4</option><option>8</option></select></label>
+    <label><input type="checkbox" id="showU"> Wert ohne Vorzeichen</label>
+    <label><input type="checkbox" id="showS"> Wert im Zweierkomplement</label>
+  </div>
+  <div class="readout" id="readout"></div>
+</section>
+
+<section id="ziele">
+  <h2>Ziele der Stunde</h2>
+  <table>
+    <tr><th>Ziel</th><th>Ich kann …</th><th>Karte</th></tr>
+    <tr><td class="z">Z1</td><td>zwei Binärzahlen <b>schriftlich addieren</b>: von rechts, bei <code>1 + 1 = 10</code> die 0 schreiben und 1 übertragen, bei <code>1 + 1 + 1 = 11</code> 1 schreiben und 1 übertragen, Probe dezimal.</td><td>A</td></tr>
+    <tr><td class="z">Z2</td><td>das <b>Einerkomplement</b> bilden: jedes Bit invertieren, Bitzahl bleibt gleich (<code>0110 → 1001</code>).</td><td>B</td></tr>
+    <tr><td class="z">Z3</td><td>das <b>Zweierkomplement</b> bilden und begründen, warum es −x darstellt: Einerkomplement + 1 (<code>0110 → 1001 → 1010</code>); x + Zweierkomplement ergibt <code>0000</code>, wenn der Übertrag vorn wegfällt.</td><td>B</td></tr>
+    <tr><td class="z">Z4</td><td>eine <b>Subtraktion als Addition</b> des Zweierkomplements berechnen: Bitzahl festlegen (Stellen der größeren Zahl + 1), Zweierkomplement des Subtrahenden bilden, addieren, Übertrag vorn streichen, dezimal prüfen.</td><td>C</td></tr>
+  </table>
+</section>
+
+<section id="hilfen">
+  <h2>Hilfen zu den Aufgaben</h2>
+  <details><summary>H1 · Aufgabe 1: Binär addieren</summary>Rechne von rechts. Jede Spalte: obere Ziffer + untere Ziffer + Übertrag. Ergibt sich 2 (<code>10</code>), schreibst du 0 und überträgst 1; ergibt sich 3 (<code>11</code>), schreibst du 1 und überträgst 1.</details>
+  <details><summary>H2 · Aufgabe 2a: Komplemente</summary>Erst alle Bits umdrehen, auch die führenden Nullen. Dann 1 addieren; läuft dabei eine Kette von Einsen über, wandert der Übertrag weiter: <code>1011 + 1 = 1100</code>. Abkürzung: von rechts alle Bits bis einschließlich zur ersten 1 abschreiben, danach invertieren.</details>
+  <details><summary>H3 · Aufgabe 3: Wie viele Bits?</summary>Wandle die größere Zahl um und zähle die Stellen: 20 = <code>10100</code> hat 5 Stellen, mit Vorzeichenbit also 6. Schreibe <b>beide</b> Zahlen mit 6 Bits: 20 → <code>010100</code>, 14 → <code>001110</code>.</details>
+  <details><summary>H4 · Aufgabe 3: Ergebnis ablesen</summary>Das Additionsergebnis hat eine Stelle mehr als die Bitzahl. Diese vorderste 1 streichst du. Den Rest rechnest du dezimal um. Probe: Ergebnis + Subtrahend = Minuend.</details>
+</section>
+
+<section id="pruefen">
+  <h2>Prüfrechner <span class="tag">erst selbst rechnen</span></h2>
+  <p class="hint">Rechne zuerst auf dem Blatt. Dann gib deine Aufgabe ein und vergleiche Schritt für Schritt.</p>
+  <div class="ctrl" style="justify-content:flex-start">
+    <label><input type="number" id="pa" value="20" min="0" max="999"></label>
+    <span style="align-self:center">−</span>
+    <label><input type="number" id="pb" value="14" min="0" max="999"></label>
+    <label>Bits: <select id="pn"><option value="auto">Stellen + 1</option><option>4</option><option>8</option><option>16</option></select></label>
+    <button id="pgo">Schritte zeigen</button>
+  </div>
+  <div class="steps" id="psteps"></div>
+</section>
+
+<section id="vertiefung">
+  <h2>Vertiefung <span class="tag">freiwillig, nicht Stundenumfang</span></h2>
+  <h3>V1 ★ Wenn das Ergebnis negativ ist</h3>
+  <p>Berechne 5 − 6 (4 Bits) und 9 − 14 (5 Bits) mit dem Zweierkomplement. Es gibt keinen Übertrag vorn, das Vorzeichenbit ist 1. Übersetze das Ergebnis zurück, indem du davon wieder das Zweierkomplement bildest. Prüfe mit dem Prüfrechner.</p>
+  <h3>V2 ★ Wenn das Zählwerk überläuft: der YouTube-Zähler</h3>
+  <p>Ein Byte (8 Bits) im Zweierkomplement reicht von −128 bis 127. Berechne 127 + 1 mit 8 Bits und deute das Ergebnis (stelle das Zählwerk oben auf 8 Bits und probiere es aus). Im Dezember 2014 meldete YouTube, ein Musikvideo sei öfter als 2 147 483 647-mal abgespielt worden. Das ist die größte Zahl, die mit 32 Bits im Zweierkomplement darstellbar ist; der Zähler wurde auf 64 Bits umgestellt. Berechne 2<sup>31</sup> − 1.</p>
+  <h3>V3 ★ Zwei Nullen: Warum sich das Einerkomplement nicht durchsetzte</h3>
+  <p>Berechne im Einerkomplement mit 4 Bits 3 + (−3) und 5 + (−2), also ohne das +1. Erkläre, welche Korrektur nötig wäre (Tipp: den Übertrag hinten wieder addieren).</p>
+  <h3>V4 ★★ Addition und Subtraktion im Hexadezimalsystem</h3>
+  <p>Berechne 2F<sub>16</sub> + 1A<sub>16</sub> schriftlich im Hexadezimalsystem (Übertrag ab 16) und 3A<sub>16</sub> − 1F<sub>16</sub> mit einem Umweg über das Binärsystem. Prüfe dezimal.</p>
+  <h3>V5 ★★ Zweierkomplement in Scratch</h3>
+  <p>Implementiere in Scratch einen Block „invertiere“, der aus der Textvariablen <i>Binärzahl</i> mit „Buchstabe … von …“ und „verbinde“ das Einerkomplement baut (wie in Sitzung 13). Wer schnell ist, ergänzt das +1 mit der Abkürzung von Karte B.</p>
+</section>
+
+<section id="rlp">
+  <h2>Rahmenlehrplan</h2>
+  <p class="hint">Rahmenlehrplan Jahrgangsstufen 1–10 Berlin/Brandenburg, Teil C Informatik, Wahlpflichtfach 7–10 (2015). Wörtlich zitiert, Zuordnung zu Z1–Z4 durch die Lehrperson.</p>
+  <h3>Kompetenzbereich 2.2 Mit Informationen umgehen: Information in Form von Daten darstellen und verarbeiten (S. 16)</h3>
+  <p><b>Kompetenzschwerpunkt „Daten codieren“.</b> Die Schülerinnen und Schüler können</p>
+  <blockquote>„das Verfahren der Codierung beschreiben und die besondere Bedeutung der binären Codierung begründen“ (Niveaustufe G)<br>„Codierungsverfahren anwenden und selbst entwerfen“ (Niveaustufe H)</blockquote>
+  <p class="small">→ Z2, Z3: Einer- und Zweierkomplement als Codierung negativer Zahlen; Einstiegsfrage S2.</p>
+  <p><b>Kompetenzschwerpunkt „Mit Information in Form von Daten umgehen“.</b></p>
+  <blockquote>„die unterschiedliche Bedeutung der Operatoren für die einzelnen Datentypen erläutern“ (Niveaustufe H)</blockquote>
+  <p class="small">→ Z4: Das „−“ wird im Rechenwerk zu einem „+“.</p>
+  <h3>Themenfeld 3.4 Information und Daten (S. 25)</h3>
+  <blockquote>Inhalte: „Zahlensysteme“, „Codierung“ · Mögliche Kontexte: „Konvertieren in andere Zahlensysteme“, „Rechnen mit Dualzahlen“ · Beispiele für Differenzierungsmöglichkeiten: „Addition und Subtraktion in unterschiedlichen Zahlensystemen“</blockquote>
+  <p class="small">→ Z1, Z4, Übungen 1 und 3, Vertiefung V4.</p>
+</section>
+<p class="small" style="text-align:center;margin-top:1.4rem"><a href="../../../index.html" style="color:var(--soft)">← zur Kursübersicht</a></p>
+</main>
+<script>
+(function(){
+  var n=4, v=3, prev=null;
+  var dEl=document.getElementById('digits'), rd=document.getElementById('readout');
+  function bin(x,k){var m=Math.pow(2,k);x=((x%m)+m)%m;var s=x.toString(2);while(s.length<k)s='0'+s;return s}
+  function fm(x){return x<0?'−'+(-x):''+x}
+  function signed(x,k){var m=Math.pow(2,k);x=((x%m)+m)%m;return x>=m/2?x-m:x}
+  function render(ov){
+    var s=bin(v,n);dEl.innerHTML='';
+    for(var i=0;i<s.length;i++){var d=document.createElement('div');d.className='digit'+(i===0?' sign':'');d.textContent=s[i];
+      if(prev!==null&&prev[i]!==s[i]){d.classList.add('flip');(function(e){setTimeout(function(){e.classList.remove('flip')},180)})(d)}
+      dEl.appendChild(d)}
+    prev=s;
+    var m=Math.pow(2,n),u=((v%m)+m)%m,parts=[];
+    if(document.getElementById('showU').checked)parts.push('ohne Vorzeichen: <b>'+u+'</b>');
+    if(document.getElementById('showS').checked)parts.push('Zweierkomplement: <b>'+fm(signed(v,n))+'</b>');
+    if(ov)parts.push('<span class="ov">'+ov+'</span>');
+    rd.innerHTML=parts.join(' · ');
+  }
+  function step(d){
+    var m=Math.pow(2,n),before=signed(v,n);v=(((v+d)%m)+m)%m;var after=signed(v,n),ov='';
+    if(d>0&&after<before)ov='Überlauf: aus '+fm(before)+' wird '+fm(after);
+    if(d<0&&after>before)ov='Überlauf: aus '+fm(before)+' wird '+fm(after);
+    render(ov);
+  }
+  document.getElementById('minus').onclick=function(){step(-1)};
+  document.getElementById('plus').onclick=function(){step(1)};
+  document.getElementById('reset').onclick=function(){v=3;prev=null;render()};
+  document.getElementById('bits').onchange=function(e){n=+e.target.value;v=(n===8?127:3);prev=null;render()};
+  document.getElementById('showU').onchange=function(){render()};
+  document.getElementById('showS').onchange=function(){render()};
+  document.addEventListener('keydown',function(e){if(e.target.tagName==='INPUT')return;if(e.key==='ArrowLeft'||e.key==='ArrowDown')step(-1);if(e.key==='ArrowRight'||e.key==='ArrowUp')step(1)});
+  render();
+
+  // Prüfrechner a − b
+  function inv(s){return s.replace(/[01]/g,function(c){return c==='0'?'1':'0'})}
+  document.getElementById('pgo').onclick=function(){
+    var a=Math.floor(+document.getElementById('pa').value),b=Math.floor(+document.getElementById('pb').value),sel=document.getElementById('pn').value,out=document.getElementById('psteps');
+    if(!(a>=0&&b>=0)){out.innerHTML='<p class="warn">Bitte zwei natürliche Zahlen eingeben.</p>';out.classList.add('show');return}
+    var k=sel==='auto'?Math.max(a,b).toString(2).length+1:+sel;
+    var lim=Math.pow(2,k-1)-1;
+    if(a>lim||b>lim){out.innerHTML='<p class="warn">Mit '+k+' Bits gehen im Zweierkomplement nur Zahlen bis '+lim+'. Wähle mehr Bits.</p>';out.classList.add('show');return}
+    var A=bin(a,k),B=bin(b,k),E=inv(B),Z=bin(Math.pow(2,k)-b,k),sum=a+(Math.pow(2,k)-b),S=sum.toString(2);while(S.length<k)S='0'+S;
+    var hat=S.length>k,R=S.slice(-k),r=signed(parseInt(R,2),k);
+    var h='<ol>';
+    h+='<li><b>Bitzahl:</b> '+k+(sel==='auto'?' (Stellen von '+Math.max(a,b)+' + 1)':'')+'. '+a+' → <code>'+A+'</code>, '+b+' → <code>'+B+'</code></li>';
+    h+='<li><b>Einerkomplement</b> von '+b+': <code>'+E+'</code></li>';
+    h+='<li><b>Zweierkomplement</b> (+ 1): <code>'+Z+'</code> (steht für −'+b+')</li>';
+    h+='<li><b>Addition:</b> <code>'+A+'</code> + <code>'+Z+'</code> = <code>'+(hat?'<span class="strike">'+S[0]+'</span>'+S.slice(1):S)+'</code>'+(hat?' → Übertrag vorn streichen: <code>'+R+'</code>':' → kein Übertrag vorn, Vorzeichenbit 1: negativ. Zweierkomplement von <code>'+R+'</code> ist <code>'+bin(-r,k)+'</code> = '+(-r)+'.')+'</li>';
+    h+='<li><b>Antwort:</b> '+a+' − '+b+' = '+fm(r)+'</li></ol>';
+    out.innerHTML=h;out.classList.add('show');
+  };
+})();
+</script>
+</body>
+</html>
